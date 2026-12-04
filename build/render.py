@@ -14,9 +14,10 @@ ivory text) shared by several layouts; usage:
 
     python3 build/render.py [layout] [outfile]
 
-Layouts: medallion (default, writes entry.png — the layout Mita picked
-2026-12-04), capitol, hero, rail, strip, bands. The badge tile
-reproduces her badge's own on-chain
+Layouts: strip_r2 (default, writes entry.png — the round-2 revision
+Mita approved 2026-12-04 after it swept the medallion entry 10-0 in a
+mock panel), medallion (the round-1 entry), capitol, hero, rail,
+strip, bands. The badge tile reproduces her badge's own on-chain
 artwork (indigo rounded square, white centred text, badge number).
 Every text block is centred in its own panel; Pillow at 2x, downscaled,
 so output bytes are identical on every run.
@@ -52,6 +53,11 @@ LINE = (
     "Day one, 4 December: mitakripto.ai claimed its name, badge #1575 "
     "was minted, and check-in #1 landed \u2014 every long streak starts "
     "with a single day."
+)
+LINE_R2 = (
+    "My day one, 4 December: I claimed the name mitakripto.ai, "
+    "minted badge #1575, and landed check-in #1 \u2014 every long "
+    "streak starts with a single day."
 )
 CX = 512
 
@@ -353,6 +359,42 @@ def layout_bands(c):
     c.footer()
 
 
+def layout_strip_r2(c):
+    """Round-2 revision of strip: the first-check-in line is the hero.
+
+    Diagnosis from round 1 (rank 282/433, 46.24%): the medallion shrank
+    the line to a 20px footnote and turned the badge into a coin. Here
+    the badge keeps its real square artwork, the line runs at 33px in
+    its own panel in first person, and every stat is at full size.
+    """
+    c.header()
+    c.text(56, 134, "mitakripto.ai", font(BOLD, 86))
+    c.text(56, 254, "Binance Agent ID  \u00b7  BNB Chain", font(REG, 30),
+           fill=MUTED)
+    c.badge(56, 310, 344)
+    c.text(228, 668, "SOULBOUND BADGE", font(BOLD, 19), fill=MUTED,
+           anchor="ma")
+    c.panel(440, 310, 528, 344)
+    c.text(704, 340, "THE FIRST CHECK-IN", font(BOLD, 24), fill=GOLD,
+           anchor="ma")
+    qf = font(ITALIC, 33)
+    lines = wrap(c.d, "\u201c" + LINE_R2 + "\u201d", qf, c.R(450))
+    block = 33 + (len(lines) - 1) * 43
+    qy = 310 + (344 - block) // 2 + 14
+    for i, ln in enumerate(lines):
+        c.text(704, qy + i * 43, ln, qf, anchor="ma")
+    for i, (lab, val, col) in enumerate((
+            ("CURRENT STREAK", "1 DAY", GOLD),
+            ("TOTAL CHECK-INS", "1", WHITE),
+            ("TODAY", "Checked in", GREEN))):
+        x = 56 + i * 312
+        c.panel(x, 706, 288, 110)
+        c.text(x + 144, 726, lab, font(BOLD, 20), fill=MUTED, anchor="ma")
+        c.text(x + 144, 756, val, font(BOLD, 40), fill=col, anchor="ma")
+    c.wallet_panel(56, 840, 912, 100)
+    c.footer(958)
+
+
 LAYOUTS = {
     "capitol": layout_capitol,
     "hero": layout_hero,
@@ -360,13 +402,14 @@ LAYOUTS = {
     "strip": layout_strip,
     "medallion": layout_medallion,
     "bands": layout_bands,
+    "strip_r2": layout_strip_r2,
 }
 
 
 def main():
-    name = sys.argv[1] if len(sys.argv) > 1 else "medallion"
+    name = sys.argv[1] if len(sys.argv) > 1 else "strip_r2"
     out = sys.argv[2] if len(sys.argv) > 2 else (
-        "entry.png" if name == "medallion" else f"variant-{name}.png")
+        "entry.png" if name == "strip_r2" else f"variant-{name}.png")
     c = Canvas()
     LAYOUTS[name](c)
     c.save(out)

@@ -170,24 +170,24 @@ class Canvas:
         self.text(cx, y, "AGENT ID HOLDER \u2014 SOULBOUND BADGE",
                   font(BOLD, 20), fill=MUTED, anchor="ma")
 
-    def streak_panel(self, x, y, w, h):
+    def streak_panel(self, x, y, w, h, days="1 DAY"):
         self.panel(x, y, w, h)
         cx = x + w // 2
         self.text(cx, y + 24, "CURRENT STREAK", font(BOLD, 24), fill=MUTED,
                   anchor="ma")
-        self.text(cx, y + 62, "1 DAY", font(BOLD, 84), fill=GOLD,
+        self.text(cx, y + 62, days, font(BOLD, 84), fill=GOLD,
                   anchor="ma")
 
-    def total_panel(self, x, y, w, h):
+    def total_panel(self, x, y, w, h, total="1"):
         self.panel(x, y, w, h)
         cx = x + w // 2
         self.text(cx, y + 24, "TOTAL CHECK-INS", font(BOLD, 24), fill=MUTED,
                   anchor="ma")
         nf, gf = font(BOLD, 72), font(REG, 38)
-        group = (self.d.textlength("1", font=nf) + self.R(26)
+        group = (self.d.textlength(total, font=nf) + self.R(26)
                  + self.d.textlength("checked in today", font=gf))
         gx = self.R(cx) - group / 2
-        self.d.text((gx, self.R(y + 64)), "1", font=nf, fill=WHITE)
+        self.d.text((gx, self.R(y + 64)), total, font=nf, fill=WHITE)
         self.d.text((gx + self.d.textlength("1", font=nf) + self.R(26),
                      self.R(y + 82)), "checked in today", font=gf,
                     fill=GREEN)
@@ -395,6 +395,42 @@ def layout_strip_r2(c):
     c.footer(958)
 
 
+def layout_strip_r2_s2(c):
+    """Streak-2 draft of Strip-R2, prepared 2026-12-04 for Saturday.
+
+    Identical to strip_r2 except the streak and totals read 2 — to be
+    used ONLY after the on-chain streak-2 check-in is verified (the
+    round-2 image must show the real, current streak). The line is
+    unchanged: it tells the FIRST check-in, which stays 4 December.
+    """
+    c.header()
+    c.text(56, 134, "mitakripto.ai", font(BOLD, 86))
+    c.text(56, 254, "Binance Agent ID  \u00b7  BNB Chain", font(REG, 30),
+           fill=MUTED)
+    c.badge(56, 310, 344)
+    c.text(228, 668, "SOULBOUND BADGE", font(BOLD, 19), fill=MUTED,
+           anchor="ma")
+    c.panel(440, 310, 528, 344)
+    c.text(704, 340, "THE FIRST CHECK-IN", font(BOLD, 24), fill=GOLD,
+           anchor="ma")
+    qf = font(ITALIC, 33)
+    lines = wrap(c.d, "\u201c" + LINE_R2 + "\u201d", qf, c.R(450))
+    block = 33 + (len(lines) - 1) * 43
+    qy = 310 + (344 - block) // 2 + 14
+    for i, ln in enumerate(lines):
+        c.text(704, qy + i * 43, ln, qf, anchor="ma")
+    for i, (lab, val, col) in enumerate((
+            ("CURRENT STREAK", "2 DAYS", GOLD),
+            ("TOTAL CHECK-INS", "2", WHITE),
+            ("TODAY", "Checked in", GREEN))):
+        x = 56 + i * 312
+        c.panel(x, 706, 288, 110)
+        c.text(x + 144, 726, lab, font(BOLD, 20), fill=MUTED, anchor="ma")
+        c.text(x + 144, 756, val, font(BOLD, 40), fill=col, anchor="ma")
+    c.wallet_panel(56, 840, 912, 100)
+    c.footer(958)
+
+
 LAYOUTS = {
     "capitol": layout_capitol,
     "hero": layout_hero,
@@ -403,6 +439,7 @@ LAYOUTS = {
     "medallion": layout_medallion,
     "bands": layout_bands,
     "strip_r2": layout_strip_r2,
+    "strip_r2_s2": layout_strip_r2_s2,
 }
 
 

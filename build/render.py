@@ -431,6 +431,181 @@ def layout_strip_r2_s2(c):
     c.footer(958)
 
 
+def stat_tiles3(c, y, h=110):
+    """The three stat tiles with the current streak-3 values."""
+    for i, (lab, val, col) in enumerate((
+            ("CURRENT STREAK", "3 DAYS", GOLD),
+            ("TOTAL CHECK-INS", "3", WHITE),
+            ("TODAY", "Checked in", GREEN))):
+        x = 56 + i * 312
+        c.panel(x, y, 288, h)
+        c.text(x + 144, y + 20, lab, font(BOLD, 20), fill=MUTED,
+               anchor="ma")
+        c.text(x + 144, y + 50, val, font(BOLD, 40), fill=col,
+               anchor="ma")
+
+
+def line_lines(c, size, width):
+    """LINE_R2 in italic at `size`, wrapped to `width`; returns (font, lines)."""
+    qf = font(ITALIC, size)
+    return qf, wrap(c.d, "\u201c" + LINE_R2 + "\u201d", qf, c.R(width))
+
+
+def layout_headline(c):
+    """V3 headline: the first-check-in line is the hero, top half.
+
+    The line runs at 46px across the full width before anything else;
+    badge, name and stats sit in a clean band below it, wallet last.
+    """
+    c.header()
+    c.text(56, 138, "THE FIRST CHECK-IN", font(BOLD, 24), fill=GOLD)
+    qf, lines = line_lines(c, 46, 856)
+    y = 180
+    for i, ln in enumerate(lines):
+        c.text(56, y + i * 58, ln, qf)
+    band_y = y + len(lines) * 58 + 22
+    c.badge(56, band_y, 200)
+    c.text(166, band_y + 214, "SOULBOUND BADGE", font(BOLD, 17),
+           fill=MUTED, anchor="ma")
+    c.text(292, band_y + 8, "mitakripto.ai", font(BOLD, 62))
+    c.text(292, band_y + 94, "Binance Agent ID  \u00b7  BNB Chain",
+           font(REG, 26), fill=MUTED)
+    c.text(292, band_y + 148, "AGENT ID HOLDER", font(BOLD, 24),
+           fill=GOLD)
+    stat_tiles3(c, 748, 104)
+    c.wallet_panel(56, 868, 912, 96)
+
+
+def layout_profile(c):
+    """V3 profile: closest to a real profile screenshot.
+
+    Badge tile left inside one profile card, name and title right,
+    a stats row under the card, the line in its own panel, wallet last.
+    """
+    c.header()
+    c.panel(56, 140, 912, 272)
+    c.badge(88, 156, 240)
+    c.text(368, 178, "mitakripto.ai", font(BOLD, 64))
+    c.text(368, 264, "Agent ID Holder", font(BOLD, 30), fill=GOLD)
+    c.text(368, 314, "Binance Agent ID  \u00b7  BNB Chain", font(REG, 25),
+           fill=MUTED)
+    c.text(368, 356, "Badge #1575  \u00b7  Soulbound", font(REG, 22),
+           fill=MUTED)
+    stat_tiles3(c, 436, 110)
+    c.panel(56, 570, 912, 216)
+    c.text(CX, 590, "THE FIRST CHECK-IN", font(BOLD, 22), fill=GOLD,
+           anchor="ma")
+    qf, lines = line_lines(c, 34, 800)
+    block = 34 + (len(lines) - 1) * 44
+    qy = 570 + 48 + (216 - 48 - block) // 2
+    for i, ln in enumerate(lines):
+        c.text(CX, qy + i * 44, ln, qf, anchor="ma")
+    c.wallet_panel(56, 810, 912, 100)
+    c.footer(940)
+
+
+def layout_bignum(c):
+    """V3 bignum: a giant gold "3" is the visual anchor.
+
+    Numeral left with its DAY STREAK label, the square badge tile
+    beside it, name and the remaining stats under, line panel, wallet.
+    """
+    c.header()
+    c.text(288, 150, "CURRENT STREAK", font(BOLD, 22), fill=MUTED,
+           anchor="ma")
+    c.text(288, 182, "3", font(BOLD, 300), fill=GOLD, anchor="ma")
+    c.text(288, 506, "DAY STREAK", font(BOLD, 38), anchor="ma")
+    c.badge(600, 156, 300)
+    c.text(750, 472, "SOULBOUND BADGE", font(BOLD, 18), fill=MUTED,
+           anchor="ma")
+    c.text(CX, 540, "mitakripto.ai", font(BOLD, 58), anchor="ma")
+    c.text(CX, 612, "Binance Agent ID  \u00b7  BNB Chain", font(REG, 24),
+           fill=MUTED, anchor="ma")
+    for i, (lab, val, col) in enumerate((
+            ("TOTAL CHECK-INS", "3", WHITE),
+            ("TODAY", "Checked in", GREEN))):
+        x = 56 + i * 472
+        c.panel(x, 652, 440, 92)
+        c.text(x + 220, 668, lab, font(BOLD, 20), fill=MUTED, anchor="ma")
+        c.text(x + 220, 696, val, font(BOLD, 36), fill=col, anchor="ma")
+    c.panel(56, 758, 912, 126)
+    qf, lines = line_lines(c, 33, 830)
+    block = 33 + (len(lines) - 1) * 42
+    qy = 758 + (126 - block) // 2
+    for i, ln in enumerate(lines):
+        c.text(CX, qy + i * 42, ln, qf, anchor="ma")
+    c.wallet_panel(56, 892, 912, 92)
+
+
+def layout_certificate(c):
+    """V3 certificate: formal, centred, thin gold double border.
+
+    Name centred under the centred badge, the line in centred italic,
+    stats as a centred row, wallet small but legible at the base.
+    """
+    d = c.d
+    for inset, wd in ((48, 2), (58, 1)):
+        d.rectangle([c.R(inset), c.R(inset), c.R(1024 - inset),
+                     c.R(1024 - inset)], outline=GOLD, width=c.R(wd))
+    c.text(CX, 84, "A G E N T Q U E S T", font(BOLD, 34), fill=GOLD,
+           anchor="ma")
+    c.badge(372, 140, 280)
+    c.badge_caption(CX, 438)
+    c.text(CX, 480, "mitakripto.ai", font(BOLD, 72), anchor="ma")
+    c.text(CX, 572, "Binance Agent ID  \u00b7  BNB Chain", font(REG, 25),
+           fill=MUTED, anchor="ma")
+    qf, lines = line_lines(c, 36, 780)
+    y = 616
+    for i, ln in enumerate(lines):
+        c.text(CX, y + i * 44, ln, qf, anchor="ma")
+    sy = y + len(lines) * 44 + 14
+    for cx, lab, val, col in ((256, "CURRENT STREAK", "3 DAYS", GOLD),
+                              (512, "TOTAL CHECK-INS", "3", WHITE),
+                              (768, "TODAY", "Checked in", GREEN)):
+        c.text(cx, sy, lab, font(BOLD, 19), fill=MUTED, anchor="ma")
+        c.text(cx, sy + 30, val, font(BOLD, 34), fill=col, anchor="ma")
+    wy = sy + 88
+    c.text(CX, wy, "WALLET ADDRESS \u2014 BNB CHAIN", font(BOLD, 19),
+           fill=MUTED, anchor="ma")
+    c.text(CX, wy + 28, ADDRESS, font(MONO, 30), anchor="ma")
+
+
+def layout_splitposter(c):
+    """V3 splitposter: dark top half, light bottom half.
+
+    Badge, name and streak stats on the dark plum top; the bottom is
+    ivory and dominated by the line, with the wallet on a dark strip.
+    """
+    d = c.d
+    c.header()
+    c.badge(56, 148, 272)
+    c.text(192, 436, "SOULBOUND BADGE", font(BOLD, 18), fill=MUTED,
+           anchor="ma")
+    c.text(372, 156, "mitakripto.ai", font(BOLD, 62))
+    c.text(372, 242, "Binance Agent ID  \u00b7  BNB Chain", font(REG, 25),
+           fill=MUTED)
+    c.text(372, 296, "CURRENT STREAK", font(BOLD, 19), fill=MUTED)
+    c.text(372, 322, "3 DAYS", font(BOLD, 40), fill=GOLD)
+    c.text(640, 296, "TOTAL CHECK-INS", font(BOLD, 19), fill=MUTED)
+    c.text(640, 322, "3", font(BOLD, 40))
+    c.text(372, 386, "TODAY", font(BOLD, 19), fill=MUTED)
+    c.text(372, 410, "Checked in", font(BOLD, 32), fill=GREEN)
+    ink = (32, 20, 44)
+    d.rectangle([c.R(40), c.R(500), c.R(984), c.R(984)], fill=WHITE)
+    d.rectangle([c.R(40), c.R(500), c.R(984), c.R(506)], fill=GOLD_DEEP)
+    c.text(CX, 530, "THE FIRST CHECK-IN", font(BOLD, 24),
+           fill=(140, 105, 20), anchor="ma")
+    qf, lines = line_lines(c, 40, 800)
+    y = 578
+    for i, ln in enumerate(lines):
+        c.text(CX, y + i * 50, ln, qf, fill=ink, anchor="ma")
+    d.rounded_rectangle([c.R(64), c.R(812), c.R(960), c.R(944)],
+                        radius=c.R(20), fill=PANEL)
+    c.text(CX, 834, "WALLET ADDRESS \u2014 BNB CHAIN", font(BOLD, 19),
+           fill=MUTED, anchor="ma")
+    c.text(CX, 862, ADDRESS, font(MONO, 32), anchor="ma")
+
+
 LAYOUTS = {
     "capitol": layout_capitol,
     "hero": layout_hero,
@@ -440,6 +615,11 @@ LAYOUTS = {
     "bands": layout_bands,
     "strip_r2": layout_strip_r2,
     "strip_r2_s2": layout_strip_r2_s2,
+    "headline": layout_headline,
+    "profile": layout_profile,
+    "bignum": layout_bignum,
+    "certificate": layout_certificate,
+    "splitposter": layout_splitposter,
 }
 
 
